@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDE AVENTORIBA – Sistema de Gestão</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Paleta estábulo – madeira velha, palha, couro curtido */
+    --cream: #EEE0C4;
+    --parchment: #E0CCA4;
+    --straw: #D4B87A;
+    --hay: #C8A050;
+    --leather: #7A4A28;
+    --saddle: #5C3010;
+    --saddle-light: #8B5830;
+    --gold: #B8841E;
+    --gold-light: #D4A840;
+    --gold-glow: #E8C060;
+    --wood-dark: #2A1A08;
+    --wood-mid: #3C2210;
+    --wood-warm: #5C3820;
+    --wood-light: #7A5030;
+    --plank: #4A2C14;
+    --plank-light: #6B4020;
+    --moss: #3A5028;
+    --moss-mid: #4A6834;
+    --moss-light: #6A8C50;
+    --dirt: #6A4A28;
+    --dark: #180E04;
+    --mid: #3A2010;
+    --text: #2A1808;
+    --muted: #7A5838;
+    --white: #FAF4E8;
+    --shadow: rgba(24,14,4,0.35);
+    --shadow-deep: rgba(24,14,4,0.55);
+    --border: #A87840;
+    --border-light: #C8A060;
+    --red-danger: #7A1010;
+    --blue-info: #183050;
+    --sidebar-w: 248px;
+
+    /* Texturas em SVG inline como data-uri */
+    --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.05' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    --straw-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.3'/%3E%3C/filter%3E%3Crect width='60' height='60' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 38px,
+        rgba(90,50,20,0.04) 38px,
+        rgba(90,50,20,0.04) 40px
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent,
+        transparent 60px,
+        rgba(90,50,20,0.025) 60px,
+        rgba(90,50,20,0.025) 62px
+      ),
+      linear-gradient(160deg, #EDE0C0 0%, #E0CCA0 40%, #D8C090 100%);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TITLEBAR ── */
+  #titlebar {
+    height: 40px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 3px,
+        rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px
+      ),
+      linear-gradient(180deg, #3A2010 0%, #260E04 60%, #1A0A02 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 18px;
+    user-select: none;
+    flex-shrink: 0;
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 12px rgba(24,14,4,0.6);
+  }
+  #titlebar .logo-bar {
+    display: flex; align-items: center; gap: 12px;
+  }
+  #titlebar .logo-bar svg { width: 22px; height: 22px; }
+  #titlebar .app-name {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  }
+  #titlebar .win-btns {
+    display: flex; gap: 7px;
+  }
+  #titlebar .win-btns span {
+    width: 14px; height: 14px; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; font-weight: 700; box-shadow: inset 0 1px 2px rgba(255,255,255,0.3), 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .btn-min { background: radial-gradient(circle at 40% 35%, #E0A030, #A86010); }
+  .btn-max { background: radial-gradient(circle at 40% 35%, #6A9040, #3A6020); }
+  .btn-cls { background: radial-gradient(circle at 40% 35%, #C03020, #801010); }
+
+  /* ── MENUBAR ── */
+  #menubar {
+    height: 28px;
+    background:
+      repeating-linear-gradient(
+        180deg,
+        transparent, transparent 5px,
+        rgba(255,255,255,0.02) 5px, rgba(255,255,255,0.02) 6px
+      ),
+      linear-gradient(180deg, #6A4020 0%, #5C3418 100%);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-bottom: 2px solid #3A1C08;
+    gap: 2px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .menu-item {
+    padding: 3px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--straw);
+    cursor: pointer;
+    border-radius: 3px;
+    letter-spacing: 0.4px;
+    transition: background 0.15s, color 0.15s;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .menu-item:hover { background: rgba(180,130,40,0.25); color: var(--gold-glow); }
+
+  /* ── TOOLBAR ── */
+  #toolbar {
+    height: 46px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 39px,
+        rgba(60,20,0,0.08) 39px, rgba(60,20,0,0.08) 41px
+      ),
+      linear-gradient(180deg, #E8D4A8 0%, #D4B878 60%, #C8A860 100%);
+    display: flex; align-items: center; padding: 0 14px; gap: 3px;
+    border-bottom: 2px solid #9A7030;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .tb-btn {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 4px 10px; gap: 2px; cursor: pointer; border-radius: 5px;
+    border: 1px solid transparent; transition: all 0.15s; min-width: 54px;
+    position: relative;
+  }
+  .tb-btn:hover {
+    background: rgba(90,50,10,0.12);
+    border-color: rgba(160,110,40,0.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .tb-btn:active { background: rgba(90,50,10,0.22); transform: translateY(1px); }
+  .tb-btn .icon { font-size: 17px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2)); }
+  .tb-btn .label { font-size: 9px; font-weight: 700; color: var(--saddle); letter-spacing: 0.6px; text-transform: uppercase; }
+  .tb-sep { width: 1px; background: linear-gradient(180deg, transparent, #9A7030, transparent); height: 30px; margin: 0 4px; }
+
+  /* ── MAIN LAYOUT ── */
+  #main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background:
+      repeating-linear-gradient(
+        180deg,
+        transparent, transparent 28px,
+        rgba(0,0,0,0.06) 28px, rgba(0,0,0,0.06) 30px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 79px,
+        rgba(0,0,0,0.04) 79px, rgba(0,0,0,0.04) 80px
+      ),
+      linear-gradient(170deg, #2E1808 0%, #1E0E04 50%, #160804 100%);
+    display: flex; flex-direction: column;
+    border-right: 3px solid var(--gold);
+    flex-shrink: 0;
+    overflow-y: auto;
+    box-shadow: 2px 0 16px rgba(0,0,0,0.4);
+  }
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  .sidebar-logo {
+    padding: 22px 18px 16px;
+    border-bottom: 1px solid rgba(180,130,30,0.25);
+    background: linear-gradient(180deg, rgba(80,40,10,0.4) 0%, transparent 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .sidebar-logo::before {
+    content: '🐎';
+    position: absolute; right: 12px; top: 10px;
+    font-size: 44px; opacity: 0.07;
+    transform: scaleX(-1);
+  }
+  .sidebar-logo .haras-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    line-height: 1.4;
+    text-shadow: 0 0 20px rgba(200,160,40,0.4), 0 1px 4px rgba(0,0,0,0.8);
+  }
+  .sidebar-logo .haras-sub {
+    font-size: 9px;
+    color: rgba(180,130,40,0.55);
+    letter-spacing: 2px;
+    margin-top: 4px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .sidebar-logo .haras-divider {
+    width: 40px; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin: 8px 0 0;
+  }
+
+  .sidebar-section {
+    padding: 10px 0;
+  }
+  .sidebar-section-title {
+    font-size: 8.5px; font-weight: 700; letter-spacing: 2.5px;
+    color: rgba(180,130,40,0.4); text-transform: uppercase;
+    padding: 4px 18px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 18px; cursor: pointer;
+    font-size: 12px; font-weight: 500;
+    color: rgba(210,180,120,0.65);
+    transition: all 0.15s; border-left: 3px solid transparent;
+    position: relative;
+  }
+  .nav-item .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+  .nav-item:hover {
+    background: rgba(180,130,30,0.1);
+    color: var(--straw);
+    border-left-color: rgba(180,130,30,0.4);
+  }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(180,130,30,0.2) 0%, rgba(180,130,30,0.05) 100%);
+    color: var(--gold-glow);
+    border-left-color: var(--gold);
+    font-weight: 700;
+    text-shadow: 0 0 12px rgba(200,160,40,0.3);
+  }
+  .nav-badge {
+    margin-left: auto; background: var(--gold); color: var(--dark);
+    font-size: 9px; font-weight: 700; border-radius: 10px;
+    padding: 1px 6px; letter-spacing: 0.3px;
+    box-shadow: 0 0 6px rgba(200,160,40,0.4);
+  }
+
+  /* ── CONTENT AREA ── */
+  #content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* ── TAB BAR ── */
+  #tabbar {
+    display: flex;
+    align-items: flex-end;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 39px,
+        rgba(120,70,20,0.06) 39px, rgba(120,70,20,0.06) 40px
+      ),
+      linear-gradient(180deg, #C8A858 0%, #B09040 100%);
+    padding: 6px 10px 0;
+    border-bottom: 2px solid #9A7020;
+    gap: 3px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .tab {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 14px 6px;
+    font-size: 11px; font-weight: 600;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    background: rgba(160,110,20,0.3);
+    color: rgba(80,40,5,0.7);
+    border: 1px solid rgba(140,90,20,0.4); border-bottom: none;
+    transition: all 0.15s;
+    letter-spacing: 0.4px;
+  }
+  .tab:hover { background: rgba(160,110,20,0.5); }
+  .tab.active {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 38px,
+        rgba(90,50,10,0.04) 38px, rgba(90,50,10,0.04) 40px
+      ),
+      linear-gradient(180deg, #EAD8A8 0%, #E0CC90 100%);
+    color: var(--saddle);
+    border-color: #9A7020;
+    border-bottom-color: #E0CC90;
+    z-index: 1;
+    font-weight: 700;
+  }
+  .tab-close { font-size: 11px; color: var(--muted); margin-left: 2px; }
+  .tab-close:hover { color: var(--red-danger); }
+
+  /* ── PAGE CONTENT ── */
+  #page {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 38px,
+        rgba(90,50,10,0.03) 38px, rgba(90,50,10,0.03) 40px
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent, transparent 58px,
+        rgba(90,50,10,0.02) 58px, rgba(90,50,10,0.02) 60px
+      );
+  }
+  #page::-webkit-scrollbar { width: 8px; }
+  #page::-webkit-scrollbar-track { background: var(--parchment); }
+  #page::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── STATUS BAR ── */
+  #statusbar {
+    height: 24px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 3px,
+        rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px
+      ),
+      linear-gradient(180deg, #2E1808 0%, #1E0E04 100%);
+    display: flex; align-items: center; padding: 0 14px;
+    border-top: 2px solid var(--gold);
+    gap: 20px;
+    flex-shrink: 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+  }
+  .status-item {
+    font-size: 10px; color: rgba(180,130,40,0.75);
+    font-weight: 500; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--moss-light); box-shadow: 0 0 4px var(--moss-light); }
+
+  /* ── SECTION HEADER ── */
+  .page-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; margin-bottom: 20px;
+  }
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--saddle); line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+  }
+  .page-sub {
+    font-size: 11px; color: var(--muted);
+    font-style: italic; margin-top: 2px;
+  }
+
+  /* ── PANELS / CARDS ── */
+  .panel {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 38px,
+        rgba(90,50,10,0.025) 38px, rgba(90,50,10,0.025) 40px
+      ),
+      linear-gradient(160deg, #FAF0D8 0%, #F0E4C0 100%);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    box-shadow: 0 3px 12px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
+    overflow: hidden;
+  }
+  .panel-header {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 3px,
+        rgba(90,50,10,0.04) 3px, rgba(90,50,10,0.04) 4px
+      ),
+      linear-gradient(180deg, #D8B870 0%, #C4A050 100%);
+    padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #9A7020;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px; font-weight: 600;
+    color: var(--saddle); letter-spacing: 1px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .panel-body { padding: 14px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px; margin-bottom: 20px;
+  }
+  .kpi-card {
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent, transparent 10px,
+        rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 12px
+      ),
+      linear-gradient(150deg, #FAF0D8 0%, #EEE0B8 100%);
+    border: 1px solid var(--border);
+    border-radius: 7px; padding: 14px 16px;
+    box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
+    position: relative; overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: default;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px var(--shadow); }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    border-radius: 7px 7px 0 0;
+  }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--moss), var(--moss-light)); }
+  .kpi-card.gold::before { background: linear-gradient(90deg, var(--saddle), var(--gold)); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue-info), #3A6090); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--red-danger), #B03030); }
+  .kpi-label { font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+  .kpi-value { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.1; margin: 4px 0; }
+  .kpi-delta { font-size: 10px; color: var(--moss-mid); font-weight: 600; }
+  .kpi-icon { position: absolute; right: 14px; top: 14px; font-size: 28px; opacity: 0.1; }
+
+  /* ── DATA TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table thead tr {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 3px,
+        rgba(90,50,10,0.04) 3px, rgba(90,50,10,0.04) 4px
+      ),
+      linear-gradient(180deg, #D4AE60 0%, #C09840 100%);
+  }
+  .data-table th {
+    padding: 8px 12px; text-align: left;
+    font-family: 'Cinzel', serif;
+    font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--saddle); font-size: 10px; border-bottom: 1px solid #9A7020;
+    white-space: nowrap; text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .data-table td { padding: 8px 12px; border-bottom: 1px solid rgba(160,110,40,0.2); color: var(--text); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(180,130,30,0.07); }
+  .data-table tbody tr:nth-child(even) td { background: rgba(160,110,30,0.06); }
+  .data-table tbody tr:nth-child(even):hover td { background: rgba(180,130,30,0.1); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .badge-green { background: rgba(50,70,30,0.1); color: var(--moss-mid); border: 1px solid rgba(50,70,30,0.25); }
+  .badge-gold { background: rgba(160,110,20,0.12); color: var(--saddle); border: 1px solid rgba(160,110,20,0.3); }
+  .badge-red { background: rgba(120,16,16,0.1); color: var(--red-danger); border: 1px solid rgba(120,16,16,0.2); }
+  .badge-blue { background: rgba(24,48,80,0.1); color: var(--blue-info); border: 1px solid rgba(24,48,80,0.2); }
+  .badge-gray { background: rgba(90,60,30,0.1); color: var(--muted); border: 1px solid rgba(90,60,30,0.2); }
+
+  /* ── FORM ELEMENTS ── */
+  .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+  .form-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .form-control {
+    padding: 6px 10px; border: 1px solid var(--border);
+    border-radius: 4px; font-family: 'Montserrat', sans-serif;
+    font-size: 12px; color: var(--text);
+    background: linear-gradient(180deg, #FAF4E4 0%, #F4ECD4 100%);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none; box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(180,130,30,0.2), inset 0 1px 3px rgba(0,0,0,0.08); }
+  select.form-control { cursor: pointer; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 14px; border-radius: 5px; cursor: pointer;
+    font-family: 'Montserrat', sans-serif; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.5px; transition: all 0.15s;
+    border: 1px solid transparent; text-transform: uppercase;
+    position: relative;
+  }
+  .btn-primary {
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent, transparent 3px,
+        rgba(255,255,255,0.03) 3px, rgba(255,255,255,0.03) 4px
+      ),
+      linear-gradient(180deg, #5A7840 0%, #3A5820 100%);
+    color: #E8F0D8; border-color: #2A4018;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+  .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+  .btn-gold {
+    background:
+      linear-gradient(180deg, #D8A830 0%, #B88018 100%);
+    color: var(--dark); border-color: #8A5E08;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .btn-gold:hover { filter: brightness(1.08); }
+  .btn-danger {
+    background: linear-gradient(180deg, #A82020 0%, #781010 100%);
+    color: #FFE8E8; border-color: #601010;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .btn-sm { padding: 3px 9px; font-size: 10px; }
+  .btn-outline {
+    background: rgba(200,170,90,0.15);
+    color: var(--saddle); border-color: var(--border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .btn-outline:hover { background: rgba(200,170,90,0.28); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(24,14,4,0.65);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 38px,
+        rgba(90,50,10,0.025) 38px, rgba(90,50,10,0.025) 40px
+      ),
+      linear-gradient(160deg, #FAF0D8 0%, #F0E4C0 100%);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 24px 80px rgba(24,14,4,0.6), 0 0 0 1px rgba(200,160,60,0.2);
+    min-width: 480px; max-width: 90vw; max-height: 85vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-titlebar {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 3px,
+        rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px
+      ),
+      linear-gradient(180deg, #3A2010 0%, #220C04 100%);
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .modal-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--gold-light); letter-spacing: 1px;
+    display: flex; align-items: center; gap: 10px;
+    text-shadow: 0 0 16px rgba(200,160,40,0.4);
+  }
+  .modal-close {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #C03020, #801010);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: white; font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .modal-body { padding: 18px; overflow-y: auto; }
+  .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; background: rgba(200,160,60,0.06); }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress { background: rgba(160,110,30,0.2); border-radius: 20px; height: 6px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.15); }
+  .progress-bar { height: 100%; border-radius: 20px; transition: width 0.5s; }
+  .progress-bar.green { background: linear-gradient(90deg, var(--moss-mid), var(--moss-light)); }
+  .progress-bar.gold { background: linear-gradient(90deg, var(--saddle), var(--gold)); }
+
+  /* ── HORSE CARD ── */
+  .horse-card {
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent, transparent 10px,
+        rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 12px
+      ),
+      linear-gradient(160deg, #FAF0D8 0%, #EEE4C0 100%);
+    border: 1px solid var(--border);
+    border-radius: 7px; padding: 14px; display: flex; gap: 12px;
+    align-items: flex-start; transition: all 0.18s; cursor: pointer;
+    box-shadow: 0 2px 8px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
+    position: relative; overflow: hidden;
+  }
+  .horse-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--gold), var(--saddle));
+    opacity: 0; transition: opacity 0.18s;
+  }
+  .horse-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 5px 18px var(--shadow);
+    transform: translateY(-2px);
+  }
+  .horse-card:hover::before { opacity: 1; }
+  .horse-avatar {
+    width: 52px; height: 52px; border-radius: 7px;
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent, transparent 4px,
+        rgba(0,0,0,0.06) 4px, rgba(0,0,0,0.06) 5px
+      ),
+      linear-gradient(135deg, var(--wood-warm), var(--plank));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+    border: 2px solid var(--border);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .horse-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px; font-weight: 700; color: var(--text);
+  }
+  .horse-meta { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .horse-info { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  /* ── PELAGEM DOT ── */
+  .pelagem-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    vertical-align: middle; margin-right: 4px; border: 1px solid rgba(0,0,0,0.2);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.3);
+  }
+
+  /* ── ALERT ── */
+  .alert {
+    padding: 10px 14px; border-radius: 6px; font-size: 11px;
+    display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px;
+    border: 1px solid; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .alert-warn { background: rgba(180,130,20,0.1); border-color: rgba(160,110,20,0.4); color: var(--saddle); }
+  .alert-danger { background: rgba(120,16,16,0.08); border-color: rgba(120,16,16,0.3); color: var(--red-danger); }
+  .alert-success { background: rgba(50,70,30,0.08); border-color: rgba(50,70,30,0.3); color: var(--moss); }
+
+  /* ── CALENDAR ── */
+  .mini-cal { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .mini-cal th { text-align: center; padding: 4px 2px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-family: 'Cinzel', serif; }
+  .mini-cal td { text-align: center; padding: 4px; cursor: pointer; border-radius: 4px; transition: background 0.1s; color: var(--text); }
+  .mini-cal td:hover { background: rgba(180,130,30,0.15); }
+  .mini-cal td.today { background: var(--gold); color: var(--dark); font-weight: 700; border-radius: 50%; box-shadow: 0 0 8px rgba(180,130,30,0.5); }
+  .mini-cal td.has-event { font-weight: 700; color: var(--moss-mid); }
+  .mini-cal td.other-month { color: var(--border); }
+
+  /* ── CHART ── */
+  .chart-bar-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .chart-row { display: flex; align-items: center; gap: 10px; }
+  .chart-label { font-size: 11px; color: var(--muted); width: 90px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chart-bar-bg { flex: 1; background: rgba(160,110,30,0.15); border-radius: 3px; height: 16px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1); }
+  .chart-bar-fill { height: 100%; border-radius: 3px; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.9); transition: width 0.9s cubic-bezier(.25,.8,.25,1); text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+
+  /* ── TIMELINE ── */
+  .timeline { padding: 0 0 0 20px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 0; }
+  .tl-item { position: relative; padding: 0 0 14px 16px; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -8px; top: 4px;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--gold); border: 2px solid var(--cream);
+    box-shadow: 0 0 0 2px var(--gold), 0 0 8px rgba(180,130,30,0.4);
+  }
+  .tl-date { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); font-family: 'Cinzel', serif; }
+  .tl-text { font-size: 12px; color: var(--text); margin-top: 1px; font-weight: 500; }
+  .tl-sub { font-size: 10px; color: var(--muted); font-style: italic; }
+
+  /* ── HIDDEN ── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* ── SEARCH BAR ── */
+  .search-wrap { position: relative; }
+  .search-input {
+    padding: 6px 10px 6px 30px; border: 1px solid var(--border);
+    border-radius: 4px; font-family: 'Montserrat', sans-serif;
+    font-size: 12px; color: var(--text);
+    background: linear-gradient(180deg, #FAF4E4 0%, #F4ECD4 100%);
+    width: 200px; outline: none;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(180,130,30,0.2), inset 0 1px 3px rgba(0,0,0,0.08); }
+  .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); }
+
+  /* ── STABLE DECORATIVE HEADER ── */
+  .stable-banner {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent, transparent 3px,
+        rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent, transparent 6px,
+        rgba(0,0,0,0.04) 6px, rgba(0,0,0,0.04) 7px
+      ),
+      linear-gradient(160deg, #3A2010 0%, #2A1408 100%);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative; overflow: hidden;
+  }
+  .stable-banner::after {
+    content: '🐎';
+    position: absolute; right: 20px; top: 50%; transform: translateY(-50%) scaleX(-1);
+    font-size: 64px; opacity: 0.06;
+  }
+  .stable-banner-text h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(200,160,40,0.5);
+  }
+  .stable-banner-text p {
+    font-size: 11px; color: rgba(200,160,60,0.6);
+    font-style: italic; margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+  .stable-banner-icon { font-size: 36px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .page-section.active { animation: fadeIn 0.25s ease; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .live-dot { animation: pulse 2s infinite; }
+  @keyframes shimmer { 0%,100%{opacity:0.06} 50%{opacity:0.12} }
+  .kpi-icon { animation: shimmer 3s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- TITLEBAR -->
+<div id="titlebar">
+  <div class="logo-bar">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2C8 2 5 5 5 8c0 2 1 3.5 2.5 4.5L6 18h12l-1.5-5.5C18 11.5 19 10 19 8c0-3-3-6-7-6z" fill="#C8973A" opacity="0.8"/>
+      <path d="M9 18v3M15 18v3" stroke="#C8973A" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="12" cy="7" r="1.5" fill="#1E3320"/>
+    </svg>
+    <span class="app-name">REDE AVENTORIBA &nbsp;·&nbsp; Sistema de Gestão de Haras</span>
+  </div>
+  <div class="win-btns">
+    <span class="btn-min">–</span>
+    <span class="btn-max">□</span>
+    <span class="btn-cls">✕</span>
+  </div>
+</div>
+
+<!-- MENUBAR -->
+<div id="menubar">
+  <div class="menu-item">Arquivo</div>
+  <div class="menu-item">Editar</div>
+  <div class="menu-item">Visualizar</div>
+  <div class="menu-item">Cadastros</div>
+  <div class="menu-item">Relatórios</div>
+  <div class="menu-item">Ferramentas</div>
+  <div class="menu-item">Ajuda</div>
+</div>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <div class="tb-btn" onclick="openModal('modal-horse')">
+    <span class="icon">🐴</span><span class="label">Novo Animal</span>
+  </div>
+  <div class="tb-btn" onclick="openModal('modal-event')">
+    <span class="icon">📅</span><span class="label">Evento</span>
+  </div>
+  <div class="tb-btn" onclick="openModal('modal-vet')">
+    <span class="icon">💉</span><span class="label">Veterinário</span>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn">
+    <span class="icon">📊</span><span class="label">Relatório</span>
+  </div>
+  <div class="tb-btn">
+    <span class="icon">🖨️</span><span class="label">Imprimir</span>
+  </div>
+  <div class="tb-btn">
+    <span class="icon">💾</span><span class="label">Salvar</span>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn">
+    <span class="icon">🔍</span><span class="label">Buscar</span>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn">
+    <span class="icon">⚙️</span><span class="label">Config.</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-logo">
+      <div class="haras-name">REDE<br>AVENTORIBA</div>
+      <div class="haras-sub">Sistema de Gestão</div>
+      <div class="haras-divider"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Principal</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('animais', this)">
+        <span class="nav-icon">🐴</span> Animais
+        <span class="nav-badge">47</span>
+      </div>
+      <div class="nav-item" onclick="showPage('reproducao', this)">
+        <span class="nav-icon">🧬</span> Reprodução
+      </div>
+      <div class="nav-item" onclick="showPage('agenda', this)">
+        <span class="nav-icon">📅</span> Agenda
+        <span class="nav-badge">3</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Saúde</div>
+      <div class="nav-item" onclick="showPage('saude', this)">
+        <span class="nav-icon">💊</span> Saúde &amp; Vet.
+      </div>
+      <div class="nav-item" onclick="showPage('nutricao', this)">
+        <span class="nav-icon">🌾</span> Nutrição
+      </div>
+      <div class="nav-item" onclick="showPage('vacinas', this)">
+        <span class="nav-icon">💉</span> Vacinas
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Gestão</div>
+      <div class="nav-item" onclick="showPage('piquetes', this)">
+        <span class="nav-icon">🌿</span> Piquetes
+      </div>
+      <div class="nav-item" onclick="showPage('financeiro', this)">
+        <span class="nav-icon">💰</span> Financeiro
+      </div>
+      <div class="nav-item" onclick="showPage('funcionarios', this)">
+        <span class="nav-icon">👷</span> Funcionários
+      </div>
+      <div class="nav-item" onclick="showPage('relatorios', this)">
+        <span class="nav-icon">📈</span> Relatórios
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- TAB BAR -->
+    <div id="tabbar">
+      <div class="tab active" id="tab-dashboard">🏠 Dashboard</div>
+      <div class="tab" id="tab-animais" onclick="showPage('animais',null)">🐴 Animais</div>
+      <div class="tab" id="tab-saude" onclick="showPage('saude',null)" style="display:none">💊 Saúde</div>
+    </div>
+
+    <!-- PAGE -->
+    <div id="page">
+
+      <!-- ===== DASHBOARD ===== -->
+      <div id="page-dashboard" class="page-section active">
+
+        <!-- Stable Banner -->
+        <div class="stable-banner">
+          <div class="stable-banner-icon">🏠</div>
+          <div class="stable-banner-text">
+            <h2>HARAS REDE AVENTORIBA</h2>
+            <p>Estábulo Principal &nbsp;·&nbsp; Temporada de reprodução ativa &nbsp;·&nbsp; 19 de março de 2026</p>
+          </div>
+        </div>
+
+        <div class="page-header" style="margin-bottom:14px">
+          <div>
+            <div class="page-title">📋 Painel Geral</div>
+            <div class="page-sub">Quinta-feira, 19 de março de 2026</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-outline btn-sm">🔄 Atualizar</button>
+            <button class="btn btn-gold btn-sm" onclick="openModal('modal-horse')">+ Novo Animal</button>
+          </div>
+        </div>
+
+        <div class="alert alert-warn">
+          ⚠️ &nbsp;<strong>3 alertas pendentes:</strong> &nbsp;Égua "Brisa do Campo" com vacinação vencida · "Trovão" com ferrageamento atrasado 12 dias · Piquete D necessita manutenção.
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card green">
+            <span class="kpi-icon">🐴</span>
+            <div class="kpi-label">Total de Animais</div>
+            <div class="kpi-value">47</div>
+            <div class="kpi-delta">▲ +3 este mês</div>
+          </div>
+          <div class="kpi-card gold">
+            <span class="kpi-icon">🧬</span>
+            <div class="kpi-label">Éguas em Gestação</div>
+            <div class="kpi-value">11</div>
+            <div class="kpi-delta">Parto esperado: 8 em maio</div>
+          </div>
+          <div class="kpi-card blue">
+            <span class="kpi-icon">💰</span>
+            <div class="kpi-label">Receita (Março)</div>
+            <div class="kpi-value">R$ 84K</div>
+            <div class="kpi-delta">▲ +12% vs fev.</div>
+          </div>
+          <div class="kpi-card red">
+            <span class="kpi-icon">💊</span>
+            <div class="kpi-label">Alertas de Saúde</div>
+            <div class="kpi-value">3</div>
+            <div class="kpi-delta">2 urgentes</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px">
+
+          <!-- Animais em destaque – cavalos reais do haras -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">🐴 Plantel – Aventoriba</span>
+              <button class="btn btn-sm btn-outline" onclick="showPage('animais',null)">Ver todos</button>
+            </div>
+            <div class="panel-body" style="padding:0">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Nome</th><th>Pelagem</th><th>Sexo</th><th>Status</th><th></th>
+                </tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong style="font-family:'Playfair Display',serif">Celéstia</strong></td>
+                    <td><span class="pelagem-dot" style="background:radial-gradient(circle at 40% 35%,#C8C8D8,#888898)"></span>Tordilha Cinza</td>
+                    <td><span class="badge badge-gold">Fêmea</span></td>
+                    <td><span class="badge badge-green">Saudável</span></td>
+                    <td><button class="btn btn-sm btn-outline" onclick="openModal('modal-vet')">Ver</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong style="font-family:'Playfair Display',serif">Duque</strong></td>
+                    <td><span class="pelagem-dot" style="background:radial-gradient(circle at 40% 35%,#A0A0B0,#606070)"></span>Tordilho</td>
+                    <td><span class="badge badge-blue">Macho</span></td>
+                    <td><span class="badge badge-green">Saudável</span></td>
+                    <td><button class="btn btn-sm btn-outline" onclick="openModal('modal-vet')">Ver</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong style="font-family:'Playfair Display',serif">Ventania</strong></td>
+                    <td><span class="pelagem-dot" style="background:radial-gradient(circle at 40% 35%,#C8A060,#7A5820)"></span>Baio</td>
+                    <td><span class="badge badge-blue">Macho</span></td>
+                    <td><span class="badge badge-blue">Treinamento</span></td>
+                    <td><button class="btn btn-sm btn-outline" onclick="openModal('modal-vet')">Ver</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong style="font-family:'Playfair Display',serif">Flocos</strong></td>
+                    <td><span class="pelagem-dot" style="background:radial-gradient(circle at 40% 35%,#D4A858,#886030)"></span>Baio</td>
+                    <td><span class="badge badge-blue">Macho</span></td>
+                    <td><span class="badge badge-green">Saudável</span></td>
+                    <td><button class="btn btn-sm btn-outline" onclick="openModal('modal-vet')">Ver</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Agenda + Timeline -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">📅 Próximos Eventos</span>
+              </div>
+              <div class="panel-body" style="padding:10px 14px">
+                <div class="timeline">
+                  <div class="tl-item">
+                    <div class="tl-date">21 MAR · 08:00</div>
+                    <div class="tl-text">🩺 Visita Veterinária Geral</div>
+                    <div class="tl-sub">Dr. Henrique Alves – Lote A e B</div>
+                  </div>
+                  <div class="tl-item">
+                    <div class="tl-date">24 MAR · 10:00</div>
+                    <div class="tl-text">🔨 Ferrageamento – Lote C</div>
+                    <div class="tl-sub">6 animais · Marcio Ferrador</div>
+                  </div>
+                  <div class="tl-item">
+                    <div class="tl-date">01 ABR · 07:30</div>
+                    <div class="tl-text">🧬 Cobertura – Avenida Real</div>
+                    <div class="tl-sub">Garanhão: Rei do Cerrado</div>
+                  </div>
+                  <div class="tl-item">
+                    <div class="tl-date">05 ABR</div>
+                    <div class="tl-text">💉 Vacinação – Influenza Equina</div>
+                    <div class="tl-sub">Plantel completo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribuição por raça + Ocupação piquetes -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">📊 Distribuição por Pelagem</span></div>
+            <div class="panel-body">
+              <div class="chart-bar-wrap">
+                <div class="chart-row">
+                  <span class="chart-label">Baio</span>
+                  <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:72%;background:linear-gradient(90deg,#7A5020,#C0901A)">72%</div></div>
+                </div>
+                <div class="chart-row">
+                  <span class="chart-label">Tordilho</span>
+                  <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:55%;background:linear-gradient(90deg,#606070,#A0A0B8)">55%</div></div>
+                </div>
+                <div class="chart-row">
+                  <span class="chart-label">Alazão</span>
+                  <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:38%;background:linear-gradient(90deg,#903010,#C06020)">38%</div></div>
+                </div>
+                <div class="chart-row">
+                  <span class="chart-label">Castanho</span>
+                  <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:30%;background:linear-gradient(90deg,#5C3010,#8B5020)">30%</div></div>
+                </div>
+                <div class="chart-row">
+                  <span class="chart-label">Preto</span>
+                  <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:18%;background:linear-gradient(90deg,#1A1010,#3A2828)">18%</div></div>
+                </div>
+                <div class="chart-row">
+                  <span class="chart-label">Overo</span>
+                  <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:12%;background:linear-gradient(90deg,#3A6028,#6A9848)">12%</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">🌿 Ocupação dos Piquetes</span></div>
+            <div class="panel-body">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:11px;font-weight:600">Piquete A – Potros</span>
+                    <span style="font-size:10px;color:var(--muted)">8/10</span>
+                  </div>
+                  <div class="progress"><div class="progress-bar green" style="width:80%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:11px;font-weight:600">Piquete B – Éguas Gestantes</span>
+                    <span style="font-size:10px;color:var(--muted)">11/12</span>
+                  </div>
+                  <div class="progress"><div class="progress-bar gold" style="width:92%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:11px;font-weight:600">Piquete C – Garanhões</span>
+                    <span style="font-size:10px;color:var(--muted)">4/6</span>
+                  </div>
+                  <div class="progress"><div class="progress-bar green" style="width:67%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:11px;font-weight:600">Piquete D – Treinamento</span>
+                    <span style="font-size:10px;color:var(--muted)">6/8 &nbsp;⚠️</span>
+                  </div>
+                  <div class="progress"><div class="progress-bar gold" style="width:75%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:11px;font-weight:600">Piquete E – Pastagem</span>
+                    <span style="font-size:10px;color:var(--muted)">14/20</span>
+                  </div>
+                  <div class="progress"><div class="progress-bar green" style="width:70%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ANIMAIS ===== -->
+      <div id="page-animais" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🐴 Gestão de Animais</div>
+            <div class="page-sub">47 animais cadastrados no plantel</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input class="search-input" placeholder="Buscar animal..." oninput="filterHorses(this.value)">
+            </div>
+            <select class="form-control" style="width:140px;padding:6px 10px">
+              <option>Todos</option>
+              <option>Garanhões</option>
+              <option>Éguas</option>
+              <option>Potros</option>
+              <option>Em Gestação</option>
+            </select>
+            <button class="btn btn-gold" onclick="openModal('modal-horse')">+ Novo Animal</button>
+          </div>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary">Todos (47)</button>
+          <button class="btn btn-sm btn-outline">Garanhões (8)</button>
+          <button class="btn btn-sm btn-outline">Éguas (29)</button>
+          <button class="btn btn-sm btn-outline">Potros (10)</button>
+          <button class="btn btn-sm btn-outline">Em Gestação (11)</button>
+          <button class="btn btn-sm btn-outline">Com Alerta (3)</button>
+        </div>
+
+        <div id="horse-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <!-- cards gerados por JS -->
+        </div>
+      </div>
+
+      <!-- ===== SAÚDE ===== -->
+      <div id="page-saude" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">💊 Saúde &amp; Veterinária</div>
+            <div class="page-sub">Histórico médico, vacinas e tratamentos</div>
+          </div>
+          <button class="btn btn-gold" onclick="openModal('modal-vet')">+ Novo Atendimento</button>
+        </div>
+
+        <div class="alert alert-danger">
+          🚨 <strong>Urgente:</strong> "Brisa do Campo" – vacinação influenza vencida há 14 dias. Contate Dr. Henrique.
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">📋 Últimos Atendimentos</span></div>
+            <div class="panel-body" style="padding:0">
+              <table class="data-table">
+                <thead><tr><th>Data</th><th>Animal</th><th>Tipo</th><th>Veterinário</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>18/03/26</td><td>Trovão de Ouro</td><td>Consulta</td><td>Dr. Henrique</td><td><span class="badge badge-green">OK</span></td></tr>
+                  <tr><td>15/03/26</td><td>Avenida Real</td><td>Ultrassom</td><td>Dra. Camila</td><td><span class="badge badge-gold">Gestação 5m</span></td></tr>
+                  <tr><td>12/03/26</td><td>Vento Sul</td><td>Vacina</td><td>Dr. Henrique</td><td><span class="badge badge-green">OK</span></td></tr>
+                  <tr><td>10/03/26</td><td>Safira Negra</td><td>Ferrageamento</td><td>Marcio F.</td><td><span class="badge badge-green">OK</span></td></tr>
+                  <tr><td>05/03/26</td><td>Brisa do Campo</td><td>Consulta</td><td>Dr. Henrique</td><td><span class="badge badge-red">Pendente</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">💉 Calendário de Vacinas</span></div>
+            <div class="panel-body" style="padding:0">
+              <table class="data-table">
+                <thead><tr><th>Animal</th><th>Vacina</th><th>Vencimento</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Brisa do Campo</td><td>Influenza</td><td>05/03/26</td><td><span class="badge badge-red">Vencida</span></td></tr>
+                  <tr><td>Trovão de Ouro</td><td>Tétano</td><td>01/04/26</td><td><span class="badge badge-gold">Próxima</span></td></tr>
+                  <tr><td>Vento Sul</td><td>Raiva</td><td>15/05/26</td><td><span class="badge badge-green">Em dia</span></td></tr>
+                  <tr><td>Plantel</td><td>EEE</td><td>05/04/26</td><td><span class="badge badge-gold">Agendada</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== REPRODUÇÃO ===== -->
+      <div id="page-reproducao" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🧬 Reprodução</div>
+            <div class="page-sub">Gestões, coberturas e genética</div>
+          </div>
+          <button class="btn btn-gold">+ Nova Cobertura</button>
+        </div>
+        <div class="alert alert-success">✅ Temporada de monta 2026 ativa. 11 éguas em gestação, 3 partos esperados em maio.</div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">📋 Éguas em Gestação</span></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table">
+              <thead><tr><th>Égua</th><th>Garanhão</th><th>Cobertura</th><th>Previsão Parto</th><th>Mês Gestação</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Avenida Real</td><td>Rei do Cerrado</td><td>15/10/25</td><td>15/09/26</td><td>5º mês</td><td><span class="badge badge-gold">Normal</span></td></tr>
+                <tr><td>Princesa da Serra</td><td>Trovão de Ouro</td><td>20/10/25</td><td>20/09/26</td><td>5º mês</td><td><span class="badge badge-gold">Normal</span></td></tr>
+                <tr><td>Flor do Pampas</td><td>Rei do Cerrado</td><td>01/11/25</td><td>01/10/26</td><td>4º mês</td><td><span class="badge badge-green">Excelente</span></td></tr>
+                <tr><td>Luna Dourada</td><td>Garoto do Sertão</td><td>05/11/25</td><td>05/10/26</td><td>4º mês</td><td><span class="badge badge-gold">Normal</span></td></tr>
+                <tr><td>Diamante Negro</td><td>Trovão de Ouro</td><td>10/12/25</td><td>10/11/26</td><td>3º mês</td><td><span class="badge badge-blue">Monitorando</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AGENDA ===== -->
+      <div id="page-agenda" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📅 Agenda do Haras</div>
+            <div class="page-sub">Compromissos, eventos e lembretes</div>
+          </div>
+          <button class="btn btn-gold" onclick="openModal('modal-event')">+ Novo Evento</button>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">📆 Março 2026</span></div>
+            <div class="panel-body">
+              <table class="mini-cal">
+                <thead><tr>
+                  <th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th>
+                </tr></thead>
+                <tbody id="cal-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">📋 Eventos de Março</span></div>
+            <div class="panel-body" style="padding:0">
+              <table class="data-table">
+                <thead><tr><th>Data</th><th>Evento</th><th>Responsável</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>21/03</td><td>Visita Veterinária</td><td>Dr. Henrique</td><td><span class="badge badge-blue">Agendado</span></td></tr>
+                  <tr><td>24/03</td><td>Ferrageamento Lote C</td><td>Marcio F.</td><td><span class="badge badge-blue">Agendado</span></td></tr>
+                  <tr><td>28/03</td><td>Avaliação Potros</td><td>João Augusto</td><td><span class="badge badge-gold">Pendente</span></td></tr>
+                  <tr><td>30/03</td><td>Manejo Piquetes</td><td>Equipe Geral</td><td><span class="badge badge-gold">Pendente</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== FINANCEIRO ===== -->
+      <div id="page-financeiro" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">💰 Financeiro</div>
+            <div class="page-sub">Receitas, despesas e fluxo de caixa</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm">Exportar</button>
+            <button class="btn btn-gold">+ Lançamento</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card green"><span class="kpi-icon">💵</span><div class="kpi-label">Receita Mar.</div><div class="kpi-value">R$84K</div><div class="kpi-delta">▲ +12%</div></div>
+          <div class="kpi-card red"><span class="kpi-icon">📉</span><div class="kpi-label">Despesas Mar.</div><div class="kpi-value">R$61K</div><div class="kpi-delta">▼ -5%</div></div>
+          <div class="kpi-card gold"><span class="kpi-icon">💹</span><div class="kpi-label">Saldo Mar.</div><div class="kpi-value">R$23K</div><div class="kpi-delta">▲ Positivo</div></div>
+          <div class="kpi-card blue"><span class="kpi-icon">🏦</span><div class="kpi-label">Caixa Total</div><div class="kpi-value">R$312K</div><div class="kpi-delta">Reserva: 4 meses</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">📋 Últimos Lançamentos</span></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table">
+              <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th></tr></thead>
+              <tbody>
+                <tr><td>18/03</td><td>Venda – Potro Estrela do Sul</td><td>Venda de Animal</td><td><span class="badge badge-green">Receita</span></td><td style="font-weight:700;color:var(--forest)">R$ 28.000</td></tr>
+                <tr><td>17/03</td><td>Ração – Purina Performance</td><td>Alimentação</td><td><span class="badge badge-red">Despesa</span></td><td style="font-weight:700;color:var(--red-danger)">R$ 4.200</td></tr>
+                <tr><td>15/03</td><td>Aluguel garanhão – Cobertura</td><td>Reprodução</td><td><span class="badge badge-green">Receita</span></td><td style="font-weight:700;color:var(--forest)">R$ 5.500</td></tr>
+                <tr><td>14/03</td><td>Honorários – Dr. Henrique</td><td>Veterinária</td><td><span class="badge badge-red">Despesa</span></td><td style="font-weight:700;color:var(--red-danger)">R$ 1.800</td></tr>
+                <tr><td>12/03</td><td>Folha de Pagamento</td><td>Pessoal</td><td><span class="badge badge-red">Despesa</span></td><td style="font-weight:700;color:var(--red-danger)">R$ 18.500</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PIQUETES ===== -->
+      <div id="page-piquetes" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🌿 Piquetes e Instalações</div>
+            <div class="page-sub">Gerenciamento de áreas e distribuição de animais</div>
+          </div>
+          <button class="btn btn-gold">+ Mover Animal</button>
+        </div>
+        <div class="grid-3">
+          <div class="panel"><div class="panel-header"><span class="panel-title">🟢 Piquete A – Potros</span></div><div class="panel-body"><p style="font-size:12px;margin-bottom:8px">Capacidade: 10 animais</p><div class="progress" style="margin-bottom:8px"><div class="progress-bar green" style="width:80%"></div></div><p style="font-size:11px;color:var(--muted)">8 animais · Área: 4 ha</p><p style="font-size:11px;color:var(--muted)">Pastagem: Brachiária · Estado: Ótimo</p></div></div>
+          <div class="panel"><div class="panel-header"><span class="panel-title">🟡 Piquete B – Gestantes</span></div><div class="panel-body"><p style="font-size:12px;margin-bottom:8px">Capacidade: 12 animais</p><div class="progress" style="margin-bottom:8px"><div class="progress-bar gold" style="width:92%"></div></div><p style="font-size:11px;color:var(--muted)">11 animais · Área: 5 ha</p><p style="font-size:11px;color:var(--muted)">Pastagem: Bermuda · Estado: Bom</p></div></div>
+          <div class="panel"><div class="panel-header"><span class="panel-title">🟢 Piquete C – Garanhões</span></div><div class="panel-body"><p style="font-size:12px;margin-bottom:8px">Capacidade: 6 animais</p><div class="progress" style="margin-bottom:8px"><div class="progress-bar green" style="width:67%"></div></div><p style="font-size:11px;color:var(--muted)">4 animais · Área: 3 ha</p><p style="font-size:11px;color:var(--muted)">Pastagem: Tanzânia · Estado: Ótimo</p></div></div>
+          <div class="panel"><div class="panel-header"><span class="panel-title">⚠️ Piquete D – Treinamento</span></div><div class="panel-body"><p style="font-size:12px;margin-bottom:8px">Capacidade: 8 animais</p><div class="progress" style="margin-bottom:8px"><div class="progress-bar gold" style="width:75%"></div></div><p style="font-size:11px;color:var(--muted)">6 animais · Área: 2,5 ha</p><p style="font-size:11px;color:var(--muted)">Pastagem: Tobiatã · Estado: <strong style="color:var(--red-danger)">Manutenção</strong></p></div></div>
+          <div class="panel"><div class="panel-header"><span class="panel-title">🟢 Piquete E – Pastagem</span></div><div class="panel-body"><p style="font-size:12px;margin-bottom:8px">Capacidade: 20 animais</p><div class="progress" style="margin-bottom:8px"><div class="progress-bar green" style="width:70%"></div></div><p style="font-size:11px;color:var(--muted)">14 animais · Área: 8 ha</p><p style="font-size:11px;color:var(--muted)">Pastagem: Tifton 85 · Estado: Bom</p></div></div>
+          <div class="panel"><div class="panel-header"><span class="panel-title">🔵 Baia Individual (8)</span></div><div class="panel-body"><p style="font-size:12px;margin-bottom:8px">Ocupação: 5/8</p><div class="progress" style="margin-bottom:8px"><div class="progress-bar green" style="width:63%"></div></div><p style="font-size:11px;color:var(--muted)">Animais em tratamento</p><p style="font-size:11px;color:var(--muted)">Estado: Ótimo</p></div></div>
+        </div>
+      </div>
+
+      <!-- ===== FUNCIONÁRIOS ===== -->
+      <div id="page-funcionarios" class="page-section">
+        <div class="page-header">
+          <div><div class="page-title">👷 Funcionários</div><div class="page-sub">Equipe do haras</div></div>
+          <button class="btn btn-gold">+ Novo Funcionário</button>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">👥 Equipe Ativa</span></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table">
+              <thead><tr><th>Nome</th><th>Função</th><th>Admissão</th><th>Turno</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><strong>João Augusto Lima</strong></td><td>Gerente do Haras</td><td>03/01/2018</td><td>Integral</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-sm btn-outline">Ver</button></td></tr>
+                <tr><td><strong>Marcio Ferrador</strong></td><td>Ferrador</td><td>15/06/2020</td><td>Parcial</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-sm btn-outline">Ver</button></td></tr>
+                <tr><td><strong>Ana Paula Ramos</strong></td><td>Tratadora</td><td>10/03/2022</td><td>Manhã</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-sm btn-outline">Ver</button></td></tr>
+                <tr><td><strong>Carlos Eduardo Silva</strong></td><td>Tratador</td><td>01/07/2021</td><td>Tarde</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-sm btn-outline">Ver</button></td></tr>
+                <tr><td><strong>Roberta Nunes</strong></td><td>Adm. Financeiro</td><td>22/09/2019</td><td>Integral</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-sm btn-outline">Ver</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== NUTRICAO ===== -->
+      <div id="page-nutricao" class="page-section">
+        <div class="page-header">
+          <div><div class="page-title">🌾 Nutrição &amp; Alimentação</div><div class="page-sub">Planos alimentares e estoque de insumos</div></div>
+          <button class="btn btn-gold">+ Novo Plano</button>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-header"><span class="panel-title">📦 Estoque de Insumos</span></div>
+            <div class="panel-body" style="padding:0">
+              <table class="data-table">
+                <thead><tr><th>Produto</th><th>Qtd.</th><th>Unid.</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Ração Purina Performance</td><td>1.200</td><td>kg</td><td><span class="badge badge-green">OK</span></td></tr>
+                  <tr><td>Feno de Coast Cross</td><td>340</td><td>fardos</td><td><span class="badge badge-gold">Baixo</span></td></tr>
+                  <tr><td>Sal Mineral</td><td>80</td><td>kg</td><td><span class="badge badge-green">OK</span></td></tr>
+                  <tr><td>Aveia Forrageira</td><td>420</td><td>kg</td><td><span class="badge badge-green">OK</span></td></tr>
+                  <tr><td>Milho Triturado</td><td>50</td><td>kg</td><td><span class="badge badge-red">Crítico</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel"><div class="panel-header"><span class="panel-title">🌿 Planos Alimentares</span></div>
+            <div class="panel-body" style="padding:0">
+              <table class="data-table">
+                <thead><tr><th>Categoria</th><th>Ração/dia</th><th>Feno/dia</th><th>Supl.</th></tr></thead>
+                <tbody>
+                  <tr><td>Éguas Gestantes</td><td>6 kg</td><td>3 fardos</td><td>Vit. E + Selênio</td></tr>
+                  <tr><td>Garanhões</td><td>8 kg</td><td>2 fardos</td><td>Ômega 3</td></tr>
+                  <tr><td>Potros (6-12m)</td><td>3 kg</td><td>1 fardo</td><td>Cálcio</td></tr>
+                  <tr><td>Em treinamento</td><td>7 kg</td><td>2 fardos</td><td>Eletrólitos</td></tr>
+                  <tr><td>Manutenção</td><td>4 kg</td><td>2 fardos</td><td>–</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== VACINAS ===== -->
+      <div id="page-vacinas" class="page-section">
+        <div class="page-header">
+          <div><div class="page-title">💉 Controle de Vacinas</div><div class="page-sub">Calendário e histórico de vacinação</div></div>
+          <button class="btn btn-gold">+ Registrar Vacina</button>
+        </div>
+        <div class="alert alert-danger">🚨 1 vacina vencida · 2 próximas do vencimento</div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">📋 Calendário Vacinal – 2026</span></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table">
+              <thead><tr><th>Animal</th><th>Vacina</th><th>Última Dose</th><th>Próxima</th><th>Resp.</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Brisa do Campo</td><td>Influenza Equina</td><td>05/03/25</td><td>05/03/26</td><td>Dr. Henrique</td><td><span class="badge badge-red">Vencida</span></td></tr>
+                <tr><td>Trovão de Ouro</td><td>Tétano</td><td>01/04/25</td><td>01/04/26</td><td>Dra. Camila</td><td><span class="badge badge-gold">Em 13 dias</span></td></tr>
+                <tr><td>Plantel</td><td>EEE/WEE</td><td>05/04/25</td><td>05/04/26</td><td>Dr. Henrique</td><td><span class="badge badge-gold">Agendada</span></td></tr>
+                <tr><td>Vento Sul</td><td>Raiva Equina</td><td>15/05/25</td><td>15/05/26</td><td>Dr. Henrique</td><td><span class="badge badge-green">Em dia</span></td></tr>
+                <tr><td>Avenida Real</td><td>Herpesvírus</td><td>10/01/26</td><td>10/07/26</td><td>Dra. Camila</td><td><span class="badge badge-green">Em dia</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RELATÓRIOS ===== -->
+      <div id="page-relatorios" class="page-section">
+        <div class="page-header">
+          <div><div class="page-title">📈 Relatórios</div><div class="page-sub">Geração de relatórios e exportações</div></div>
+        </div>
+        <div class="grid-3">
+          <div class="panel" style="cursor:pointer" onclick="alert('Gerando relatório...')">
+            <div class="panel-body" style="text-align:center;padding:24px">
+              <div style="font-size:32px;margin-bottom:8px">🐴</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px">Plantel Completo</div>
+              <div style="font-size:11px;color:var(--muted)">Lista completa de animais com ficha técnica</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:12px">Gerar PDF</button>
+            </div>
+          </div>
+          <div class="panel" style="cursor:pointer">
+            <div class="panel-body" style="text-align:center;padding:24px">
+              <div style="font-size:32px;margin-bottom:8px">💰</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px">Financeiro Mensal</div>
+              <div style="font-size:11px;color:var(--muted)">Receitas, despesas e saldo do período</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:12px">Gerar PDF</button>
+            </div>
+          </div>
+          <div class="panel" style="cursor:pointer">
+            <div class="panel-body" style="text-align:center;padding:24px">
+              <div style="font-size:32px;margin-bottom:8px">💊</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px">Saúde &amp; Vacinas</div>
+              <div style="font-size:11px;color:var(--muted)">Histórico médico e calendário vacinal</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:12px">Gerar PDF</button>
+            </div>
+          </div>
+          <div class="panel" style="cursor:pointer">
+            <div class="panel-body" style="text-align:center;padding:24px">
+              <div style="font-size:32px;margin-bottom:8px">🧬</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px">Reprodução</div>
+              <div style="font-size:11px;color:var(--muted)">Coberturas, gestações e partos</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:12px">Gerar PDF</button>
+            </div>
+          </div>
+          <div class="panel" style="cursor:pointer">
+            <div class="panel-body" style="text-align:center;padding:24px">
+              <div style="font-size:32px;margin-bottom:8px">🌿</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px">Piquetes</div>
+              <div style="font-size:11px;color:var(--muted)">Ocupação e estado das instalações</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:12px">Gerar PDF</button>
+            </div>
+          </div>
+          <div class="panel" style="cursor:pointer">
+            <div class="panel-body" style="text-align:center;padding:24px">
+              <div style="font-size:32px;margin-bottom:8px">📦</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px">Estoque</div>
+              <div style="font-size:11px;color:var(--muted)">Insumos, nutrição e compras</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:12px">Gerar PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- #page -->
+  </div><!-- #content -->
+</div><!-- #main -->
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <div class="status-item"><span class="status-dot live-dot"></span> Sistema Online</div>
+  <div class="status-item">👤 João Augusto Lima &nbsp;·&nbsp; Administrador</div>
+  <div class="status-item">🐴 47 animais</div>
+  <div class="status-item">📅 Quinta-feira, 19/03/2026</div>
+  <div class="status-item" style="margin-left:auto">v3.2.1 &nbsp;·&nbsp; REDE AVENTORIBA</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAIS
+══════════════════════════════════════ -->
+
+<!-- MODAL: Novo Animal -->
+<div class="modal-overlay" id="modal-horse">
+  <div class="modal">
+    <div class="modal-titlebar">
+      <span class="modal-title">🐴 Cadastro de Animal</span>
+      <span class="modal-close" onclick="closeModal('modal-horse')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nome do Animal *</label><input class="form-control" placeholder="Ex: Trovão de Ouro"></div>
+        <div class="form-group"><label class="form-label">Registro / SBB</label><input class="form-control" placeholder="Nº de registro"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Espécie</label><select class="form-control"><option>Equino</option><option>Muar</option></select></div>
+        <div class="form-group"><label class="form-label">Sexo *</label><select class="form-control"><option>Macho (Garanhão)</option><option>Macho (Castrado)</option><option>Fêmea</option></select></div>
+        <div class="form-group"><label class="form-label">Pelagem</label><input class="form-control" placeholder="Ex: Alazão"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Raça *</label><select class="form-control"><option>Quarto de Milha</option><option>Mangalarga Marchador</option><option>PSI</option><option>Lusitano</option><option>Campolina</option><option>Crioulo</option><option>Outra</option></select></div>
+        <div class="form-group"><label class="form-label">Nascimento</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label class="form-label">Peso (kg)</label><input class="form-control" type="number" placeholder="450"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pai</label><input class="form-control" placeholder="Nome do pai"></div>
+        <div class="form-group"><label class="form-label">Mãe</label><input class="form-control" placeholder="Nome da mãe"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Piquete</label><select class="form-control"><option>Piquete A – Potros</option><option>Piquete B – Gestantes</option><option>Piquete C – Garanhões</option><option>Piquete D – Treinamento</option><option>Piquete E – Pastagem</option><option>Baia Individual</option></select></div>
+        <div class="form-group"><label class="form-label">Valor (R$)</label><input class="form-control" type="number" placeholder="0,00"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" rows="3" placeholder="Informações adicionais..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-horse')">Cancelar</button>
+      <button class="btn btn-primary">💾 Salvar Animal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Novo Evento -->
+<div class="modal-overlay" id="modal-event">
+  <div class="modal">
+    <div class="modal-titlebar">
+      <span class="modal-title">📅 Novo Evento / Compromisso</span>
+      <span class="modal-close" onclick="closeModal('modal-event')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Título *</label><input class="form-control" placeholder="Ex: Vacinação influenza"></div>
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-control"><option>Veterinária</option><option>Ferrageamento</option><option>Reprodução</option><option>Treinamento</option><option>Venda</option><option>Administrativo</option><option>Outro</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Data *</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label class="form-label">Hora</label><input class="form-control" type="time" value="08:00"></div>
+        <div class="form-group"><label class="form-label">Duração</label><input class="form-control" placeholder="Ex: 2 horas"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Animal(is)</label><input class="form-control" placeholder="Nenhum ou selecione"></div>
+        <div class="form-group"><label class="form-label">Responsável</label><input class="form-control" placeholder="Nome do responsável"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Descrição</label><textarea class="form-control" rows="3" placeholder="Detalhes do evento..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-event')">Cancelar</button>
+      <button class="btn btn-primary">💾 Salvar Evento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Atendimento Vet -->
+<div class="modal-overlay" id="modal-vet">
+  <div class="modal">
+    <div class="modal-titlebar">
+      <span class="modal-title">💉 Novo Atendimento Veterinário</span>
+      <span class="modal-close" onclick="closeModal('modal-vet')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Animal *</label><select class="form-control"><option>Selecione...</option><option>Trovão de Ouro</option><option>Brisa do Campo</option><option>Avenida Real</option><option>Vento Sul</option><option>Safira Negra</option></select></div>
+        <div class="form-group"><label class="form-label">Tipo de Atendimento</label><select class="form-control"><option>Consulta Geral</option><option>Vacinação</option><option>Curativo</option><option>Cirurgia</option><option>Exame</option><option>Ultrassom</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Data *</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label class="form-label">Veterinário</label><input class="form-control" placeholder="Nome do veterinário"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Temperatura (°C)</label><input class="form-control" type="number" step="0.1" placeholder="37.5"></div>
+        <div class="form-group"><label class="form-label">Peso (kg)</label><input class="form-control" type="number" placeholder="450"></div>
+        <div class="form-group"><label class="form-label">FC (bpm)</label><input class="form-control" type="number" placeholder="40"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Diagnóstico / Observações</label><textarea class="form-control" rows="3" placeholder="Descreva o diagnóstico e procedimentos..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Medicamentos Prescritos</label><input class="form-control" placeholder="Ex: Ivermectina 1%, Penicilina..."></div>
+        <div class="form-group"><label class="form-label">Custo (R$)</label><input class="form-control" type="number" placeholder="0,00"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-vet')">Cancelar</button>
+      <button class="btn btn-primary">💾 Salvar Atendimento</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const horses = [
+  // ── Cavalos reais do Haras Aventoriba ──
+  { name:'Celéstia', breed:'Quarto de Milha', sex:'Égua', age:'5 anos', color:'Tordilha Cinza', status:'saudavel', reg:'RA-2020-0001', pelajem:'#9898A8' },
+  { name:'Duque',    breed:'Mangalarga',      sex:'Garanhão', age:'7 anos', color:'Tordilho', status:'saudavel', reg:'RA-2018-0002', pelajem:'#808090' },
+  { name:'Ventania', breed:'Quarto de Milha', sex:'Garanhão', age:'4 anos', color:'Baio', status:'treinamento', reg:'RA-2021-0003', pelajem:'#B88830' },
+  { name:'Flocos',   breed:'Crioulo',         sex:'Garanhão', age:'6 anos', color:'Baio', status:'saudavel', reg:'RA-2019-0004', pelajem:'#C09830' },
+  // ── Demais animais do plantel ──
+  { name:'Trovão de Ouro', breed:'Quarto de Milha', sex:'Garanhão', age:'6 anos', color:'Castanho', status:'saudavel', reg:'QM-2019-4821', pelajem:'#7A4820' },
+  { name:'Brisa do Campo', breed:'Mangalarga', sex:'Égua', age:'8 anos', color:'Alazã', status:'alerta', reg:'MM-2017-1102', pelajem:'#C07030' },
+  { name:'Avenida Real', breed:'Lusitano', sex:'Égua', age:'4 anos', color:'Cinza', status:'gestacao', reg:'LUS-2021-0033', pelajem:'#A0A0A8' },
+  { name:'Vento Sul', breed:'PSI', sex:'Garanhão', age:'3 anos', color:'Baio', status:'treinamento', reg:'PSI-2022-8870', pelajem:'#B88028' },
+  { name:'Safira Negra', breed:'Campolina', sex:'Égua', age:'7 anos', color:'Preta', status:'saudavel', reg:'CAM-2018-2210', pelajem:'#282020' },
+  { name:'Princesa da Serra', breed:'Mangalarga', sex:'Égua', age:'5 anos', color:'Overa', status:'gestacao', reg:'MM-2020-3341', pelajem:'#C8B090' },
+  { name:'Rei do Cerrado', breed:'Quarto de Milha', sex:'Garanhão', age:'9 anos', color:'Castanho', status:'saudavel', reg:'QM-2016-1190', pelajem:'#6A3818' },
+  { name:'Flor do Pampas', breed:'Crioulo', sex:'Égua', age:'6 anos', color:'Alazã', status:'gestacao', reg:'CRI-2019-0088', pelajem:'#B86828' },
+  { name:'Luna Dourada', breed:'Campolina', sex:'Égua', age:'5 anos', color:'Dourada', status:'gestacao', reg:'CAM-2020-1123', pelajem:'#C89820' },
+  { name:'Garoto do Sertão', breed:'PSI', sex:'Garanhão', age:'7 anos', color:'Baio', status:'saudavel', reg:'PSI-2018-4429', pelajem:'#A87828' },
+  { name:'Diamante Negro', breed:'Lusitano', sex:'Égua', age:'4 anos', color:'Preta', status:'gestacao', reg:'LUS-2021-7700', pelajem:'#302020' },
+  { name:'Estrela do Horizonte', breed:'Quarto de Milha', sex:'Égua', age:'3 anos', color:'Alazã', status:'treinamento', reg:'QM-2022-5512', pelajem:'#C07828' },
+];
+
+const statusMap = {
+  saudavel:    {label:'Saudável',    cls:'badge-green'},
+  alerta:      {label:'Alerta',      cls:'badge-red'},
+  gestacao:    {label:'Gestação',    cls:'badge-gold'},
+  treinamento: {label:'Treinamento', cls:'badge-blue'},
+};
+
+// Emojis temáticos de estábulo – variam por índice
+const avatarEmoji = ['🐴','🐎','🏇','🐴','🐎','🏇','🐴','🐎','🏇','🐴','🐎','🏇','🐴','🐎','🏇','🐴'];
+
+function renderHorses(list) {
+  const g = document.getElementById('horse-grid');
+  g.innerHTML = list.map((h,i) => {
+    const s = statusMap[h.status] || {label:h.status,cls:'badge-gold'};
+    const isFemale = h.sex === 'Égua';
+    const sexBadge = isFemale
+      ? '<span class="badge badge-gold">Fêmea</span>'
+      : '<span class="badge badge-blue">Macho</span>';
+    const isReal = i < 4; // primeiros 4 são os cavalos reais
+    return `<div class="horse-card" onclick="openModal('modal-vet')" style="${isReal ? 'border-color:var(--gold);' : ''}">
+      ${isReal ? '<div style="position:absolute;top:8px;right:8px;font-size:9px;font-weight:700;color:var(--gold);letter-spacing:1px;font-family:Cinzel,serif">AVENTORIBA</div>' : ''}
+      <div class="horse-avatar" style="background:radial-gradient(circle at 40% 30%,${h.pelajem || '#8B5820'}cc,${h.pelajem || '#5C3010'}88),repeating-linear-gradient(135deg,transparent,transparent 4px,rgba(0,0,0,0.08) 4px,rgba(0,0,0,0.08) 5px)">
+        ${avatarEmoji[i % avatarEmoji.length]}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div class="horse-name">${h.name}</div>
+        <div class="horse-meta" style="display:flex;align-items:center;gap:4px;margin-top:2px">
+          <span class="pelagem-dot" style="background:${h.pelajem || '#8B5820'};flex-shrink:0"></span>
+          ${h.color} &nbsp;·&nbsp; ${h.reg}
+        </div>
+        <div class="horse-info">
+          <span class="badge badge-gray">${h.breed}</span>
+          ${sexBadge}
+          <span class="badge ${s.cls}">${s.label}</span>
+          <span class="badge badge-gold">${h.age}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+renderHorses(horses);
+
+function filterHorses(q) {
+  const f = horses.filter(h => h.name.toLowerCase().includes(q.toLowerCase()) || h.breed.toLowerCase().includes(q.toLowerCase()));
+  renderHorses(f);
+}
+
+// ─── NAVIGATION ───
+function showPage(id, navEl) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  // tab updates
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if(id === 'dashboard') document.getElementById('tab-dashboard')?.classList.add('active');
+  if(id === 'animais') { document.getElementById('tab-animais').style.display='flex'; document.getElementById('tab-animais').classList.add('active'); }
+  if(id === 'saude') { document.getElementById('tab-saude').style.display='flex'; document.getElementById('tab-saude').classList.add('active'); }
+}
+
+// ─── MODALS ───
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+// ─── CALENDAR ───
+(function buildCal() {
+  const events = [5,10,12,18,21,24,28,30];
+  const body = document.getElementById('cal-body');
+  if(!body) return;
+  const d = new Date(2026,2,1); // March 2026
+  const start = d.getDay();
+  let html = '<tr>';
+  for(let i=0;i<start;i++) html += '<td class="other-month"></td>';
+  let col = start;
+  for(let day=1;day<=31;day++) {
+    const cls = day===19?'today':events.includes(day)?'has-event':'';
+    html += `<td class="${cls}">${day}</td>`;
+    col++;
+    if(col===7 && day<31) { html += '</tr><tr>'; col=0; }
+  }
+  while(col<7 && col>0) { html += '<td class="other-month"></td>'; col++; }
+  html += '</tr>';
+  body.innerHTML = html;
+})();
+</script>
+</body>
+</html>
